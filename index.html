@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mi Plan — 90 Días</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0f0f;
+  --surface:#181818;
+  --surface2:#222;
+  --border:#2a2a2a;
+  --text:#f0ede8;
+  --muted:#7a7570;
+  --secondary:#a8a29e;
+  --gold:#c9a84c;
+  --gold-bg:rgba(201,168,76,.1);
+  --red:#e05a5a;
+  --green:#4caf82;
+  --blue:#5a9fd4;
+  --purple:#9b7fe8;
+  --amber:#d4943a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:16px}
+a{color:inherit;text-decoration:none}
+
+/* HEADER */
+.header{padding:1.2rem 1rem .8rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100}
+.logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;letter-spacing:-.02em}
+.logo span{color:var(--gold)}
+.header-right{text-align:right}
+.hdate{font-size:.65rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.phase-badge{font-size:.65rem;padding:3px 10px;border-radius:10px;background:var(--gold-bg);color:var(--gold);font-weight:500;margin-top:3px;display:inline-block}
+
+/* NAV TABS */
+.nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:57px;z-index:99;-ms-overflow-style:none;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:.7rem .9rem;font-size:.72rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:'DM Sans',sans-serif;transition:all .15s}
+.nav-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-btn:hover:not(.active){color:var(--text)}
+
+/* MAIN */
+.main{padding:1rem;max-width:700px;margin:0 auto;padding-bottom:3rem}
+.panel{display:none}.panel.active{display:block}
+
+/* SECTION LABEL */
+.slabel{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:.6rem;margin-top:1.2rem}
+.slabel:first-child{margin-top:0}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem .7rem;text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--gold)}
+.stat-label{font-size:.65rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+
+/* PERMA BARS */
+.perma-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+@media(max-width:400px){.perma-grid{grid-template-columns:1fr}}
+.perma-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem .9rem}
+.perma-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.perma-letter{font-weight:500;font-size:.95rem}
+.perma-name{font-size:.7rem;color:var(--muted)}
+.perma-score{font-size:.85rem;font-weight:500}
+.bar-bg{height:4px;background:var(--border);border-radius:2px}
+.bar-fill{height:4px;border-radius:2px;transition:width .6s ease}
+
+/* TODAY HABITS */
+.habit-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;margin-bottom:8px;display:flex;align-items:flex-start;gap:.75rem;cursor:pointer;transition:border-color .15s;user-select:none}
+.habit-item.done{border-color:#2a3d2e;background:#0f1f12}
+.habit-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.habit-item.done .habit-check{background:var(--green);border-color:var(--green)}
+.habit-check svg{width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none;opacity:0;transition:opacity .2s}
+.habit-item.done .habit-check svg{opacity:1}
+.habit-body{flex:1}
+.habit-name{font-size:.85rem;font-weight:500;margin-bottom:2px;transition:color .2s}
+.habit-item.done .habit-name{color:var(--muted);text-decoration:line-through}
+.habit-meta{font-size:.7rem;color:var(--muted)}
+.habit-tag{display:inline-block;font-size:.6rem;padding:1px 7px;border-radius:8px;margin-left:5px;font-weight:500;vertical-align:middle}
+
+/* GOALS LIST */
+.goal-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;margin-bottom:8px;display:flex;align-items:flex-start;gap:.75rem;cursor:pointer;transition:border-color .15s;user-select:none}
+.goal-item.done{border-color:#2a3d2e;background:#0f1f12}
+.goal-check{width:20px;height:20px;border-radius:4px;border:2px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.goal-item.done .goal-check{background:var(--gold);border-color:var(--gold)}
+.goal-check svg{width:11px;height:11px;stroke:#000;stroke-width:2.5;fill:none;opacity:0;transition:opacity .2s}
+.goal-item.done .goal-check svg{opacity:1}
+.goal-body{flex:1}
+.goal-name{font-size:.85rem;font-weight:500;margin-bottom:2px}
+.goal-item.done .goal-name{color:var(--muted);text-decoration:line-through}
+.goal-desc{font-size:.72rem;color:var(--muted);line-height:1.5}
+.goal-area{font-size:.6rem;padding:2px 7px;border-radius:8px;display:inline-block;margin-top:4px;font-weight:500}
+
+/* PHASE CARDS */
+.phase-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:8px}
+.phase-header{display:flex;align-items:center;gap:8px;margin-bottom:.7rem}
+.phase-num{font-size:.65rem;padding:3px 9px;border-radius:8px;font-weight:500}
+.phase-title{font-size:.85rem;font-weight:500}
+.phase-days{font-size:.65rem;color:var(--muted);margin-left:auto}
+.phase-body{font-size:.75rem;color:var(--secondary);line-height:1.65}
+
+/* PROGRESS BARS */
+.prog-wrap{margin-bottom:10px}
+.prog-header{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;margin-bottom:5px}
+.prog-pct{color:var(--muted);font-size:.7rem}
+.prog-bg{height:5px;background:var(--border);border-radius:3px}
+.prog-fill{height:5px;border-radius:3px;transition:width .6s ease;background:var(--gold)}
+
+/* WEEK GRID */
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:.5rem}
+.day-cell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:500;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:default}
+.day-cell.has-data{background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
+.day-cell.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.week-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:3px}
+.week-lbl{font-size:.55rem;text-align:center;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+/* MOTIVATIONAL QUOTE */
+.quote-box{background:var(--gold-bg);border:1px solid rgba(201,168,76,.2);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem}
+.quote-text{font-size:.82rem;color:var(--gold);line-height:1.65;font-style:italic}
+.quote-author{font-size:.65rem;color:var(--muted);margin-top:.4rem}
+
+/* NOTE BOX */
+.note-wrap{margin-bottom:1rem}
+.note-wrap textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;resize:none;min-height:80px;line-height:1.6}
+.note-wrap textarea::placeholder{color:var(--muted)}
+.note-wrap textarea:focus{outline:none;border-color:var(--gold)}
+.save-btn{background:var(--gold-bg);border:1px solid rgba(201,168,76,.3);color:var(--gold);padding:6px 16px;border-radius:8px;font-size:.75rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.save-btn:hover{background:rgba(201,168,76,.2)}
+
+/* RESET BTN */
+.reset-day{background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:8px;font-size:.7rem;cursor:pointer;font-family:'DM Sans',sans-serif;float:right;transition:all .15s}
+.reset-day:hover{border-color:var(--red);color:var(--red)}
+
+/* INSIGHT BOX */
+.insight{background:var(--surface2);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:.9rem 1rem;margin-bottom:1rem;font-size:.78rem;color:var(--secondary);line-height:1.7}
+.insight strong{color:var(--text);font-weight:500}
+
+/* RESPONSIVE */
+@media(max-width:380px){
+  .header{padding:1rem .8rem .7rem}
+  .main{padding:.75rem}
+  .stats-row{grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat-num{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">Mi Plan <span>90</span></div>
+    <div style="font-size:.62rem;color:var(--muted);margin-top:2px">PERMA-V · Edición personal</div>
+  </div>
+  <div class="header-right">
+    <div class="hdate" id="hdate"></div>
+    <div class="phase-badge" id="phase-badge">Fase 1 · Cimientos</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('hoy',this)">Hoy</button>
+  <button class="nav-btn" onclick="switchTab('metas',this)">Metas</button>
+  <button class="nav-btn" onclick="switchTab('plan',this)">Plan 90d</button>
+  <button class="nav-btn" onclick="switchTab('progreso',this)">Progreso</button>
+  <button class="nav-btn" onclick="switchTab('yo',this)">Yo</button>
+</div>
+
+<div class="main">
+
+<!-- ===== HOY ===== -->
+<div id="panel-hoy" class="panel active">
+  <div class="quote-box" id="daily-quote"></div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-done">0</div>
+      <div class="stat-label">Hechos hoy</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-streak">0</div>
+      <div class="stat-label">Días racha</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Días activos</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+    <div class="slabel" style="margin:0">Hábitos de hoy</div>
+    <button class="reset-day" onclick="resetToday()">Reiniciar día</button>
+  </div>
+  <div id="habits-list"></div>
+
+  <div class="slabel">Nota del día</div>
+  <div class="note-wrap">
+    <textarea id="note-field" placeholder="¿Cómo fue hoy? ¿Qué quieres recordar mañana?"></textarea>
+    <button class="save-btn" onclick="saveNote()">Guardar nota</button>
+  </div>
+</div>
+
+<!-- ===== METAS ===== -->
+<div id="panel-metas" class="panel">
+  <div class="insight"><strong>Regla de oro:</strong> Estas no son 16 metas distintas. Son una sola historia — un hombre que está recuperando su vida para sí mismo. Marca las que ya están en movimiento, aunque no estén terminadas.</div>
+  <div class="slabel">Todas tus metas</div>
+  <div id="goals-list"></div>
+</div>
+
+<!-- ===== PLAN 90 DÍAS ===== -->
+<div id="panel-plan" class="panel">
+  <div class="insight"><strong>La lógica del plan:</strong> Primero lo interno (quién eres), luego lo relacional (cómo te vinculas), luego lo externo (lo que produces). Atacar todo a la vez garantiza que no avanzas en nada.</div>
+
+  <div class="slabel">Las 3 fases</div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(212,148,58,.15);color:var(--amber)">Fase 1</div>
+      <span class="phase-title">Cimientos internos</span>
+      <span class="phase-days">Días 1–30</span>
+    </div>
+    <div class="phase-body">
+      <strong style="color:var(--text)">Tema: "Yo primero."</strong><br>
+      El trabajo más importante de este mes no es el gym ni el inglés — es reconectar contigo mismo. Sin eso, todo lo demás se construye sobre arena.<br><br>
+      · Gym 3x/semana — aparecer es lo único que importa<br>
+      · Límite de pantalla: 45 min/día de redes sin propósito<br>
+      · 3 cosas que hiciste bien cada noche — sin excepción<br>
+      · 1 límite puesto en una relación esta semana<br>
+      · 1 momento de presencia real con tus hijas — sin agenda<br>
+      · 1 movimiento concreto en la venta de propiedades
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(76,175,130,.15);color:var(--green)">Fase 2</div>
+      <span class="phase-title">Momentum</span>
+      <span class="phase-days">Días 31–60</span>
+    </div>
+    <div class="phase-body">
+      <strong style="color:var(--text)">Tema: "Construir evidencia."</strong><br>
+      Ahora necesitas ver resultados tangibles — en tu cuerpo, tus relaciones, tu dinero. La evidencia acumulada convierte la autoestima frágil en autoestima sólida.<br><br>
+      · Gym 4x/semana — proteína en cada comida principal<br>
+      · Inglés 20 min/día — reemplaza scroll por aprendizaje<br>
+      · Carpintería: primer proyecto real iniciado<br>
+      · Conversación honesta con tus hijas sobre cómo quieres ser como padre<br>
+      · Camper van: primer proyecto de mejora completado<br>
+      · HVAC-R: investigar 2–3 empleadores concretos
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-num" style="background:rgba(90,159,212,.15);color:var(--blue)">Fase 3</div>
+      <span class="phase-title">Consolidar y lanzar</span>
+      <span class="phase-days">Días 61–90</span>
+    </div>
+    <div class="phase-body">
+      <strong style="color:var(--text)">Tema: "La vida que elegí."</strong><br>
+      Ya tienes hábitos físicos, límites relacionales y proyectos en marcha. Ahora viene la parte externa más pesada.<br><br>
+      · Propiedad activamente en el mercado — sin postergación<br>
+      · Presupuesto mensual definido y respetado<br>
+      · Meta de ahorro calculada para la camper van<br>
+      · Aplicar a 2+ posiciones usando licencia HVAC-R<br>
+      · Fecha tentativa para mudarte a la camper van<br>
+      · Re-evaluar PERMA-V y comparar con día 1
+    </div>
+  </div>
+
+  <div class="slabel">Hábitos diarios fijos</div>
+  <div id="plan-habits"></div>
+</div>
+
+<!-- ===== PROGRESO ===== -->
+<div id="panel-progreso" class="panel">
+  <div class="slabel">Actividad — últimas 4 semanas</div>
+  <div class="week-labels" id="week-labels"></div>
+  <div id="activity-grid"></div>
+
+  <div class="slabel" style="margin-top:1.2rem">Consistencia por hábito</div>
+  <div id="habit-progress"></div>
+
+  <div class="slabel">Puntuación PERMA-V</div>
+  <div class="perma-grid" id="perma-grid"></div>
+</div>
+
+<!-- ===== YO ===== -->
+<div id="panel-yo" class="panel">
+  <div class="insight">
+    <strong>El patrón detrás de todo:</strong> Buscar aprobación de tus hijas, el celular como escape, procrastinar, ser demasiado abierto con extraños... Todo apunta a lo mismo — necesitas recuperar tu identidad propia, independientemente de lo que haces por los demás.
+  </div>
+
+  <div class="slabel">Tu punto de partida (PERMA-V)</div>
+  <div class="perma-grid" id="yo-perma"></div>
+
+  <div class="slabel">Las 3 preguntas que importan</div>
+  <div class="phase-card">
+    <div class="phase-body" style="line-height:1.9">
+      <strong style="color:var(--text)">1. ¿Qué necesito de mis hijas que no me estoy dando a mí mismo?</strong><br>
+      Escribe la respuesta en tu nota del día. No la compartas todavía.<br><br>
+      <strong style="color:var(--text)">2. ¿Qué problema del mundo — o de mi entorno — podría ayudar a resolver con lo que sé?</strong><br>
+      Tu licencia HVAC-R, tu experiencia, tu capacidad manual. Hay una respuesta ahí.<br><br>
+      <strong style="color:var(--text)">3. ¿Cómo quiero que me recuerden mis hijas cuando sean adultas?</strong><br>
+      No como proveedor. Como presencia. Esa imagen es tu norte.
+    </div>
+  </div>
+
+  <div class="slabel">Nota personal</div>
+  <div class="note-wrap">
+    <textarea id="yo-note" placeholder="Escribe lo que quieras trabajar esta semana. Nadie más lo verá." rows="5"></textarea>
+    <button class="save-btn" onclick="saveYoNote()">Guardar</button>
+  </div>
+
+  <div class="slabel">Resultados esperados al día 90</div>
+  <div class="phase-card">
+    <div class="phase-body" style="line-height:1.9">
+      <span style="color:var(--red)">A</span> Logro: 1 → 4–5. Propiedades en marcha, ahorro activo, procrastinación reducida.<br>
+      <span style="color:var(--purple)">M</span> Significado: 2 → 5–6. Tienes un norte claro y proyectos que te representan.<br>
+      <span style="color:var(--green)">V</span> Vitalidad: 4 → 7. Gym establecido, mejor sueño, más energía mental.<br>
+      <span style="color:var(--amber)">R</span> Relaciones: 6 → 7–8. Límites claros, presencia real con tus hijas.<br>
+      <span style="color:var(--blue)">P</span> Emociones: 6 → 7–8. Autoestima más sólida, menos escape digital.<br>
+      <span style="color:var(--green)">E</span> Compromiso: 8 → 9. Carpintería, camper, lectura e inglés alimentan tu mayor fortaleza.
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const HABITS = [
+  {id:'gym',      name:'Gym',                  meta:'4x por semana',       tag:'V', color:'#4caf82', days:[1,2,4,5]},
+  {id:'ingles',   name:'Inglés 20 min',        meta:'Podcast o app',       tag:'E', color:'#5a9fd4', days:[0,1,2,3,4,5,6]},
+  {id:'lectura',  name:'Leer 10 páginas',      meta:'Antes de dormir',     tag:'E', color:'#5a9fd4', days:[0,1,2,3,4,5,6]},
+  {id:'diario',   name:'3 cosas bien hoy',     meta:'Nota nocturna',       tag:'P', color:'#9b7fe8', days:[0,1,2,3,4,5,6]},
+  {id:'pantalla', name:'Sin scroll sin sentido',meta:'Máx 45 min/redes',   tag:'V', color:'#4caf82', days:[0,1,2,3,4,5,6]},
+  {id:'proteina', name:'Proteína en cada comida',meta:'Hábito nutricional', tag:'V', color:'#4caf82', days:[0,1,2,3,4,5,6]},
+  {id:'presencia',name:'Momento de presencia',  meta:'Sin teléfono con fam.',tag:'R', color:'#d4943a', days:[0,5,6]},
+  {id:'mantas',   name:'Trabajo manual',        meta:'Camper / carpintería',tag:'E', color:'#5a9fd4', days:[5,6]},
+  {id:'limite',   name:'Practicar un límite',   meta:'Decir no una vez',    tag:'R', color:'#d4943a', days:[1,3,5]},
+];
+
+const GOALS = [
+  {id:'g1',  name:'Mejorar relaciones — familia, amigos y pareja',  desc:'Presencia real, sin buscar aprobación ni ganarse el afecto.', area:'R', color:'#d4943a'},
+  {id:'g2',  name:'Relación con mis hijas desde el amor, no el miedo', desc:'Padre presente y amoroso, no solo proveedor económico.', area:'R', color:'#d4943a'},
+  {id:'g3',  name:'Poner límites con todas las personas',           desc:'Decir no sin culpa. Reservar energía para lo que importa.', area:'R', color:'#d4943a'},
+  {id:'g4',  name:'Priorizarme a mí mismo',                         desc:'Mis necesidades son válidas y van primero.', area:'P', color:'#9b7fe8'},
+  {id:'g5',  name:'Mejorar mi autoestima',                          desc:'Evidencia diaria de que soy capaz y valioso por lo que soy.', area:'P', color:'#9b7fe8'},
+  {id:'g6',  name:'Composición muscular — ir al gym regularmente',  desc:'4 veces por semana. Programa de 3 meses, no improvisado.', area:'V', color:'#4caf82'},
+  {id:'g7',  name:'Cuidar mi aspecto físico',                       desc:'Cómo me trato por dentro se ve por fuera.', area:'V', color:'#4caf82'},
+  {id:'g8',  name:'Dejar de procrastinar',                          desc:'Una tarea evitada a la vez. Nombrar antes de atacar.', area:'A', color:'#e05a5a'},
+  {id:'g9',  name:'Ahorrar dinero y administrar mejor mis recursos', desc:'Presupuesto mensual real. Meta de ahorro concreta.', area:'A', color:'#e05a5a'},
+  {id:'g10', name:'Venta de apartamentos y terreno',                 desc:'En el mercado activamente. Sin más postergación.', area:'A', color:'#e05a5a'},
+  {id:'g11', name:'Empleo que me genere felicidad con licencia HVAC-R', desc:'Aplicar a 2–3 posiciones concretas.', area:'M', color:'#c9a84c'},
+  {id:'g12', name:'Mejorar mi camper van',                          desc:'Plan de vida real. Fecha tentativa de salida.', area:'M', color:'#c9a84c'},
+  {id:'g13', name:'Mejorar inglés — comprensión y speaking',         desc:'20 min/día de hábito diario. Hablar en voz alta 1x/semana.', area:'E', color:'#5a9fd4'},
+  {id:'g14', name:'Aprender carpintería',                            desc:'Primer proyecto real completado antes del día 60.', area:'E', color:'#5a9fd4'},
+  {id:'g15', name:'Hábito de lectura',                               desc:'10 páginas/día. Un libro al mes.', area:'E', color:'#5a9fd4'},
+  {id:'g16', name:'Ser más reservado con mis proyectos personales',  desc:'Regla 48h: esperar antes de compartir con personas nuevas.', area:'R', color:'#d4943a'},
+];
+
+const PERMA = [
+  {key:'P', name:'Emociones positivas', score:6, color:'#9b7fe8'},
+  {key:'E', name:'Compromiso (flow)',   score:8, color:'#5a9fd4'},
+  {key:'R', name:'Relaciones',          score:6, color:'#d4943a'},
+  {key:'M', name:'Significado',         score:2, color:'#c9a84c'},
+  {key:'A', name:'Logro',               score:1, color:'#e05a5a'},
+  {key:'V', name:'Vitalidad',           score:4, color:'#4caf82'},
+];
+
+const QUOTES = [
+  {text:"La disciplina es elegirte a ti mismo cada día, incluso cuando no tienes ganas.", author:"— Anónimo"},
+  {text:"No tienes que ser grande para empezar, pero tienes que empezar para ser grande.", author:"— Zig Ziglar"},
+  {text:"Cuídate primero. Un árbol con raíces profundas aguanta cualquier tormenta.", author:"— Anónimo"},
+  {text:"La autoestima no viene de lo que piensen de ti, sino de lo que piensas de ti mismo.", author:"— Anónimo"},
+  {text:"Los límites no son muros. Son la distancia exacta desde la que puedes amar sin perderte.", author:"— Anónimo"},
+  {text:"Lo que haces hoy es lo que importa, no lo que planeas hacer mañana.", author:"— Anónimo"},
+  {text:"Ser un buen padre no es estar siempre disponible. Es estar presente cuando estás.", author:"— Anónimo"},
+  {text:"El cuerpo logra lo que la mente cree.", author:"— Anónimo"},
+  {text:"Una pequeña acción diaria vence a una gran intención semanal.", author:"— Anónimo"},
+  {text:"Reservarte para ti mismo no es egoísmo — es supervivencia.", author:"— Anónimo"},
+];
+
+// ─── STORAGE ────────────────────────────────────────────────────────────────
+function todayKey(){return'day-'+new Date().toISOString().slice(0,10)}
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+function getTodayData(){return load(todayKey(),{habits:{},note:''})}
+function saveTodayData(d){save(todayKey(),d)}
+function getGoalsData(){return load('goals-done',{})}
+function saveGoalsData(d){save('goals-done',d)}
+function getAllDays(){
+  const days={};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('day-')){
+      try{const v=JSON.parse(localStorage.getItem(k));days[k.replace('day-','')]=v}catch{}
+    }
+  }
+  return days;
+}
+
+// ─── STREAK ─────────────────────────────────────────────────────────────────
+function calcStreak(){
+  const days=getAllDays();
+  let streak=0;
+  const today=new Date();
+  for(let i=0;i<90;i++){
+    const d=new Date(today);d.setDate(d.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    const day=days[k];
+    if(day&&day.habits&&Object.values(day.habits).some(v=>v)){streak++;}
+    else if(i>0){break;}
+  }
+  return streak;
+}
+
+function calcActiveDays(){
+  return Object.values(getAllDays()).filter(d=>d.habits&&Object.values(d.habits).some(v=>v)).length;
+}
+
+// ─── PHASE ──────────────────────────────────────────────────────────────────
+function getCurrentPhase(){
+  const start=load('start-date',new Date().toISOString().slice(0,10));
+  if(!load('start-date',null))save('start-date',new Date().toISOString().slice(0,10));
+  const diff=Math.floor((new Date()-new Date(start))/(1000*60*60*24));
+  if(diff<30)return{num:1,name:'Fase 1 · Cimientos',color:'#d4943a'};
+  if(diff<60)return{num:2,name:'Fase 2 · Momentum',color:'#4caf82'};
+  return{num:3,name:'Fase 3 · Consolidar',color:'#5a9fd4'};
+}
+
+// ─── RENDER HOY ─────────────────────────────────────────────────────────────
+function renderHoy(){
+  const today=getTodayData();
+  const dow=new Date().getDay();
+  const todayHabits=HABITS.filter(h=>h.days.includes(dow)||true); // show all daily
+
+  // Quote
+  const qi=new Date().getDate()%QUOTES.length;
+  document.getElementById('daily-quote').innerHTML=
+    `<div class="quote-text">"${QUOTES[qi].text}"</div><div class="quote-author">${QUOTES[qi].author}</div>`;
+
+  // Stats
+  const done=Object.values(today.habits||{}).filter(Boolean).length;
+  document.getElementById('stat-done').textContent=done;
+  document.getElementById('stat-streak').textContent=calcStreak();
+  document.getElementById('stat-total').textContent=calcActiveDays();
+
+  // Habits
+  const list=document.getElementById('habits-list');
+  list.innerHTML='';
+  const checkSVG=`<svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>`;
+  HABITS.forEach(h=>{
+    const isDone=!!(today.habits&&today.habits[h.id]);
+    const el=document.createElement('div');
+    el.className='habit-item'+(isDone?' done':'');
+    el.innerHTML=`
+      <div class="habit-check">${checkSVG}</div>
+      <div class="habit-body">
+        <div class="habit-name">${h.name}<span class="habit-tag" style="background:${h.color}22;color:${h.color}">${h.tag}</span></div>
+        <div class="habit-meta">${h.meta}</div>
+      </div>`;
+    el.onclick=()=>toggleHabit(h.id);
+    list.appendChild(el);
+  });
+
+  // Note
+  document.getElementById('note-field').value=today.note||'';
+}
+
+function toggleHabit(id){
+  const d=getTodayData();
+  if(!d.habits)d.habits={};
+  d.habits[id]=!d.habits[id];
+  saveTodayData(d);
+  renderHoy();
+}
+
+function resetToday(){
+  if(confirm('¿Reiniciar todos los hábitos de hoy?')){
+    const d=getTodayData();d.habits={};saveTodayData(d);renderHoy();
+  }
+}
+
+function saveNote(){
+  const d=getTodayData();
+  d.note=document.getElementById('note-field').value;
+  saveTodayData(d);
+  const btn=document.querySelector('.save-btn');
+  btn.textContent='✓ Guardado';setTimeout(()=>btn.textContent='Guardar nota',1500);
+}
+
+// ─── RENDER METAS ────────────────────────────────────────────────────────────
+function renderMetas(){
+  const done=getGoalsData();
+  const list=document.getElementById('goals-list');
+  list.innerHTML='';
+  const checkSVG=`<svg viewBox="0 0 11 11"><polyline points="2,5.5 4.5,8 9,3"/></svg>`;
+  GOALS.forEach(g=>{
+    const isDone=!!done[g.id];
+    const el=document.createElement('div');
+    el.className='goal-item'+(isDone?' done':'');
+    el.innerHTML=`
+      <div class="goal-check">${checkSVG}</div>
+      <div class="goal-body">
+        <div class="goal-name">${g.name}</div>
+        <div class="goal-desc">${g.desc}</div>
+        <span class="goal-area" style="background:${g.color}22;color:${g.color}">${g.area} · PERMA-V</span>
+      </div>`;
+    el.onclick=()=>{done[g.id]=!done[g.id];saveGoalsData(done);renderMetas();};
+    list.appendChild(el);
+  });
+}
+
+// ─── RENDER PLAN ─────────────────────────────────────────────────────────────
+function renderPlan(){
+  const el=document.getElementById('plan-habits');
+  el.innerHTML='';
+  HABITS.forEach(h=>{
+    const freq=h.days.length===7?'Todos los días':h.days.length+'x por semana';
+    const card=document.createElement('div');
+    card.className='habit-item';
+    card.style.cursor='default';
+    card.innerHTML=`
+      <div style="width:8px;height:8px;border-radius:50%;background:${h.color};flex-shrink:0;margin-top:7px"></div>
+      <div class="habit-body">
+        <div class="habit-name" style="text-decoration:none">${h.name}</div>
+        <div class="habit-meta">${h.meta} · <span style="color:${h.color}">${freq}</span></div>
+      </div>`;
+    el.appendChild(card);
+  });
+}
+
+// ─── RENDER PROGRESO ─────────────────────────────────────────────────────────
+function renderProgreso(){
+  // Week labels
+  const days=['D','L','M','X','J','V','S'];
+  document.getElementById('week-labels').innerHTML=days.map(d=>`<div class="week-lbl">${d}</div>`).join('');
+
+  // Activity grid — last 28 days
+  const grid=document.getElementById('activity-grid');
+  grid.innerHTML='';
+  const allDays=getAllDays();
+  const today=new Date();
+  const todayStr=today.toISOString().slice(0,10);
+
+  // Build 4 rows of 7
+  for(let w=3;w>=0;w--){
+    const row=document.createElement('div');
+    row.className='week-row';
+    for(let d=0;d<7;d++){
+      const dt=new Date(today);
+      dt.setDate(dt.getDate()-(w*7+(6-d)));
+      const k=dt.toISOString().slice(0,10);
+      const dayData=allDays[k];
+      const hasData=dayData&&dayData.habits&&Object.values(dayData.habits).some(Boolean);
+      const isToday=k===todayStr;
+      const cell=document.createElement('div');
+      cell.className='day-cell'+(hasData?' has-data':'')+(isToday?' today':'');
+      cell.textContent=dt.getDate();
+      row.appendChild(cell);
+    }
+    grid.appendChild(row);
+  }
+
+  // Habit progress
+  const hp=document.getElementById('habit-progress');
+  hp.innerHTML='';
+  const allDaysList=Object.values(allDays);
+  HABITS.forEach(h=>{
+    const total=allDaysList.length;
+    const done=allDaysList.filter(d=>d.habits&&d.habits[h.id]).length;
+    const pct=total>0?Math.round(done/total*100):0;
+    const wrap=document.createElement('div');
+    wrap.className='prog-wrap';
+    wrap.innerHTML=`
+      <div class="prog-header">
+        <span style="font-size:.8rem">${h.name}</span>
+        <span class="prog-pct">${done}/${total} días · ${pct}%</span>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" style="width:${pct}%;background:${h.color}"></div></div>`;
+    hp.appendChild(wrap);
+  });
+
+  // PERMA grid
+  renderPermaGrid('perma-grid');
+}
+
+// ─── RENDER PERMA ────────────────────────────────────────────────────────────
+function renderPermaGrid(targetId){
+  const el=document.getElementById(targetId);
+  if(!el)return;
+  el.innerHTML='';
+  PERMA.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='perma-card';
+    card.innerHTML=`
+      <div class="perma-row">
+        <div><span class="perma-letter" style="color:${p.color}">${p.key}</span> <span class="perma-name">${p.name}</span></div>
+        <span class="perma-score" style="color:${p.color}">${p.score}/10</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${p.score*10}%;background:${p.color}"></div></div>`;
+    el.appendChild(card);
+  });
+}
+
+// ─── RENDER YO ───────────────────────────────────────────────────────────────
+function renderYo(){
+  renderPermaGrid('yo-perma');
+  const note=load('yo-note','');
+  document.getElementById('yo-note').value=note;
+}
+
+function saveYoNote(){
+  save('yo-note',document.getElementById('yo-note').value);
+  const btn=document.querySelectorAll('.save-btn')[1];
+  if(btn){btn.textContent='✓ Guardado';setTimeout(()=>btn.textContent='Guardar',1500);}
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+function switchTab(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='metas')renderMetas();
+  if(id==='plan')renderPlan();
+  if(id==='progreso')renderProgreso();
+  if(id==='yo')renderYo();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+(function init(){
+  // Date
+  const now=new Date();
+  document.getElementById('hdate').textContent=
+    now.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase();
+
+  // Phase
+  const phase=getCurrentPhase();
+  const badge=document.getElementById('phase-badge');
+  badge.textContent=phase.name;
+  badge.style.color=phase.color;
+  badge.style.background=phase.color+'18';
+
+  // Render
+  renderHoy();
+})();
+</script>
+</body>
+</html>
